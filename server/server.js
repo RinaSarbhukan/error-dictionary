@@ -18,6 +18,15 @@ app.get("/api/errors", (req, res) => {
   });
 });
 
+
+// Health check route
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "Server is healthy"
+  });
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
