@@ -1,10 +1,15 @@
 
+require("dotenv").config();
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 const express = require("express");
+const connectDB = require("./config/db");
 
 const app = express();
-
 const PORT = 5000;
 
+connectDB();
 // Home route
 app.get("/", (req, res) => {
   res.send("Hello from Error Dictionary API!");
