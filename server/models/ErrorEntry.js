@@ -16,4 +16,9 @@ const errorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+errorSchema.index(
+  { message: "text", meaning: "text", causes: "text", fix: "text" },
+  { weights: { message: 10, meaning: 5, causes: 2, fix: 1 }, name: "ErrorTextIndex" }
+);
+
 module.exports = mongoose.model("ErrorEntry", errorSchema);
