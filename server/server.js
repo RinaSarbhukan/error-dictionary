@@ -23,7 +23,8 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.use("/api/errors", require("./routes/errorRoutes"));
+app.use("/api/errors", require("./routes/ErrorRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
