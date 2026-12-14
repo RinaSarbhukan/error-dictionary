@@ -12,6 +12,8 @@ const errorSchema = new mongoose.Schema(
     causes: [String],
     fix: { type: String, required: true },
     example: String,
+    status: { type: String, enum: ["pending", "approved"], default: "pending" },
+    submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );

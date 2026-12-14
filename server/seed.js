@@ -178,7 +178,7 @@ const errors = [
 const seed = async () => {
   await mongoose.connect(process.env.MONGO_URI);
   await ErrorEntry.deleteMany();
-  await ErrorEntry.insertMany(errors);
+  await ErrorEntry.insertMany(errors.map((e) => ({ ...e, status: "approved" })));
   console.log("Seeded " + errors.length + " errors");
   await mongoose.disconnect();
 };
