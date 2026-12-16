@@ -3,6 +3,8 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { loginLimiter, signupLimiter } = require("../middleware/ratelimiter");
+const validate = require("../middleware/validate")
+const { signupSchema, loginSchema } = require("../Validators/Schemas");
 
 const router = express.Router();
 
@@ -13,7 +15,7 @@ const cookieOptions = {
 };
 
 // SIGNUP a new user
-router.post("/signup", signupLimiter, async (req, res) => {
+router.post("/signup", signupLimiter, validate(signupSchema), async (req, res) => {
   try {
     const { name, email, password } = req.body || {};
 
@@ -51,7 +53,7 @@ router.post("/signup", signupLimiter, async (req, res) => {
 });
 
 // LOGIN an existing user
-router.post("/login", loginLimiter, async (req, res) => {
+router.post("/login", loginLimiter, validate(loginSchema), async (req, res) => {
   try {
     const { email, password } = req.body || {};
 

@@ -3,6 +3,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const ErrorEntry = require("../models/ErrorEntry");
 const { protect, adminOnly } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const { createErrorSchema, updateErrorSchema } = require("../Validators/Schemas");
 
 const router = express.Router();
 
@@ -99,7 +101,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // CREATE an error (logged-in users)
-router.post("/", protect, async (req, res) => {
+router.post("/", protect, validate(createErrorSchema), async (req, res) => {
   try {
     const entry = await ErrorEntry.create({
       ...pickFields(req.body),
@@ -118,7 +120,7 @@ router.post("/", protect, async (req, res) => {
 });
 
 // UPDATE an error (owner or admin)
-router.put("/:id", protect, async (req, res) => {
+router.put("/:id", protect, validate(updateErrorSchema), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid id" });
