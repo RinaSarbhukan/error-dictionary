@@ -4,6 +4,7 @@ const { rateLimit } = require("express-rate-limit");
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
+  skip: () => process.env.NODE_ENV === "test",
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
@@ -14,6 +15,7 @@ const loginLimiter = rateLimit({
 const signupLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
+  skip: () => process.env.NODE_ENV === "test",
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many signups from this IP. Try again in an hour." },
