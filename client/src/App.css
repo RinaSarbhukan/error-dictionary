@@ -48,6 +48,92 @@ input, select { background: #fff; color: #0b1f4d; border: 1px solid #dbe6ff; }
 form button { background: #0047ff; color: #fff; border: none; }
 .error { color: #b00020; }
 
+/* Entry forms and submission list */
+.entry-page {
+  max-width: 680px;
+  margin: 0 auto;
+  color: #172554;
+}
+
+.entry-form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #d6e2ff;
+  border-radius: 12px;
+}
+
+.entry-form label {
+  display: grid;
+  gap: 6px;
+  color: #172554;
+  font-weight: 600;
+}
+
+.entry-form input,
+.entry-form select,
+.entry-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dbe6ff;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.entry-form textarea {
+  resize: vertical;
+}
+
+.entry-form button {
+  padding: 11px 16px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entry-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.submission-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.submission-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.submission-card h2 {
+  margin: 10px 0 0;
+  color: #172554;
+  font-size: 1.1rem;
+}
+
+.submission-card > a {
+  color: #0047ff;
+  font-weight: 600;
+}
+
+.status-pending {
+  color: #7c4a03;
+  background: #fff4d6;
+}
+
+.status-approved {
+  color: #176b3a;
+  background: #e4f7eb;
+}
+
 /* Search page */
 .search-form {
   display: flex;
@@ -197,3 +283,5 @@ form button { background: #0047ff; color: #fff; border: none; }
   .detail-page h1 { font-size: 22px; }
   .auth-card { margin: 24px 16px; padding: 24px; }
 }
+.navbar span { margin-left: 24px; }
+.container > a { color: #0047ff; font-weight: 600; }

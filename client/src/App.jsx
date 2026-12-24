@@ -8,6 +8,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import MySubmissions from "./pages/MySubmissions.jsx";
+import EntryPage from "./pages/EntryPage.jsx";
 import "./App.css";
 
 function App() {
@@ -33,6 +34,24 @@ function App() {
             element={
               <ProtectedRoute>
                 <MySubmissions />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/add"
+            element={
+              <ProtectedRoute>
+                <EntryPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/edit/:id"
+            element={
+              <ProtectedRoute>
+                <EntryPage />
               </ProtectedRoute>
             }
           />

@@ -3,22 +3,12 @@ const mongoose = require("mongoose");
 const ErrorEntry = require("../models/ErrorEntry");
 const { protect, adminOnly } = require("../middleware/auth");
 const validate = require("../middleware/validate");
-const { createErrorSchema, updateErrorSchema } = require("../Validators/Schemas");
+const { createErrorSchema } = require("../Validators/Schemas");
+const { z } = require("zod");
 
 const router = express.Router();
 
 const CATEGORIES = ["JavaScript", "React", "Node", "MongoDB"];
-
-// Allow only permitted fields from user input
-const pickFields = (body = {}) => {
-  const data = {};
-  ["message", "category", "meaning", "causes", "fix", "example"].forEach((key) => {
-    if (body[key] !== undefined) {
-      data[key] = body[key];
-    }
-  });
-  return data;
-};
 
 // READ all approved errors (public)
 router.get("/", async (req, res, next) => {
@@ -70,6 +60,16 @@ router.get("/pending", protect, adminOnly, async (req, res, next) => {
   }
 });
 
+// READ the current user's submissions
+router.get("/mine", protect, async (req, res, next) => {
+  try {
+    const entries = await ErrorEntry.find({ submittedBy: req.user.id });
+    res.status(200).json(entries);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // READ one approved error (public)
 router.get("/:id", async (req, res, next) => {
   try {
@@ -92,9 +92,9 @@ router.get("/:id", async (req, res, next) => {
 router.post("/", protect, validate(createErrorSchema), async (req, res, next) => {
   try {
     const entry = await ErrorEntry.create({
-      ...pickFields(req.body),
+      ...req.body,
       status: "pending",
-      submittedBy: req.user._id,
+      submittedBy: req.user.id,
     });
 
     res.status(201).json(entry);
@@ -104,7 +104,7 @@ router.post("/", protect, validate(createErrorSchema), async (req, res, next) =>
 });
 
 // UPDATE an error (owner or admin)
-router.put("/:id", protect, validate(updateErrorSchema), async (req, res, next) => {
+router.put("/:id", protect, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid id" });
@@ -115,16 +115,29 @@ router.put("/:id", protect, validate(updateErrorSchema), async (req, res, next) 
       return res.status(404).json({ message: "Entry not found" });
     }
 
-    const isOwner = entry.submittedBy && entry.submittedBy.equals(req.user._id);
+    const isOwner = entry.submittedBy?.equals(req.user.id);
     if (!isOwner && req.user.role !== "admin") {
-      return res.status(403).json({ message: "You can only edit your own entries" });
+      return res.status(403).json({ message: "Not your entry" });
     }
 
-    Object.assign(entry, pickFields(req.body));
+    const data = createErrorSchema.parse(req.body);
+    Object.assign(entry, data);
+    if (req.user.role !== "admin") {
+      entry.status = "pending";
+    }
     await entry.save();
 
     res.status(200).json(entry);
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    }
     next(error);
   }
 });
