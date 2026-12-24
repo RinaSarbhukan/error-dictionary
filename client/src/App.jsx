@@ -4,6 +4,10 @@ import Navbar from "./components/Navbar.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import ErrorDetailPage from "./pages/ErrorDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import MySubmissions from "./pages/MySubmissions.jsx";
 import "./App.css";
 
 function App() {
@@ -14,10 +18,25 @@ function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<SearchPage />} />
+
           <Route
             path="/errors/:id"
             element={<ErrorDetailPage />}
           />
+
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route path="/signup" element={<SignupPage />} />
+
+          <Route
+            path="/my-submissions"
+            element={
+              <ProtectedRoute>
+                <MySubmissions />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
