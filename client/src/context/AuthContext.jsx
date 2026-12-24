@@ -11,6 +11,15 @@ export function AuthProvider({ children }) {
     checking: true,
   });
 
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setAuth({ user: null, checking: false });
+    };
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
   // Check logged-in user when the app loads
   useEffect(() => {
     const controller = new AbortController();
@@ -75,7 +84,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ ...auth, login, logout }}>
+    <AuthContext.Provider value={{ ...auth, setAuth, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

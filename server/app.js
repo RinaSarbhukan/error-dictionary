@@ -31,6 +31,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/errors", require("./routes/ErrorRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/bookmarks", require("./routes/bookmarks"));
 
 // These two must stay at the very end
 app.use(notFound);

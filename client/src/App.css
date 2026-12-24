@@ -134,6 +134,30 @@ form button { background: #0047ff; color: #fff; border: none; }
   background: #e4f7eb;
 }
 
+.save-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.save-button button,
+.submission-card button {
+  background: #0047ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-button span {
+  color: #176b3a;
+  font-weight: 600;
+}
+
 /* Search page */
 .search-form {
   display: flex;

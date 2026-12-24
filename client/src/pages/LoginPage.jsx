@@ -8,13 +8,17 @@ export default function LoginPage() {
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(location.state?.message || "");
 
   async function handleSubmit(e) {
     e.preventDefault();
     try {
       await login(email, password);
-      navigate(location.state?.from?.pathname || "/", { replace: true });
+      const from = location.state?.from;
+      navigate(
+        from ? `${from.pathname}${from.search || ""}${from.hash || ""}` : "/",
+        { replace: true }
+      );
     } catch (err) {
       setMessage(err.message);
     }

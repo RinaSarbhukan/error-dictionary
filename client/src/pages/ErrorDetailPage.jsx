@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import SaveButton from "../components/SaveButton.jsx";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -63,6 +64,8 @@ function ErrorDetailPage() {
       </header>
 
       <div className="error-body">
+        <SaveButton id={error._id} />
+
         <h2>Why it happens</h2>
         <ol>
           {error.causes?.map((cause, index) => (

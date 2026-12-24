@@ -16,6 +16,10 @@ function Navbar() {
 
         {user ? (
           <>
+            <NavLink to="/saved">
+              Saved
+            </NavLink>
+
             <NavLink to="/my-submissions">
               My Submissions
             </NavLink>

@@ -9,6 +9,7 @@ import SignupPage from "./pages/SignupPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import MySubmissions from "./pages/MySubmissions.jsx";
 import EntryPage from "./pages/EntryPage.jsx";
+import SavedPage from "./pages/SavedPage.jsx";
 import "./App.css";
 
 function App() {
@@ -34,6 +35,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <MySubmissions />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/saved"
+            element={
+              <ProtectedRoute>
+                <SavedPage />
               </ProtectedRoute>
             }
           />
