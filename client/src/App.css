@@ -124,6 +124,39 @@ form button { background: #0047ff; color: #fff; border: none; }
   font-weight: 600;
 }
 
+.admin-card {
+  align-items: flex-start;
+}
+
+.admin-card h2 {
+  margin-bottom: 8px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-actions button {
+  background: #176b3a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-actions .reject-button {
+  background: #b00020;
+}
+
+.admin-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .status-pending {
   color: #7c4a03;
   background: #fff4d6;
@@ -132,6 +165,11 @@ form button { background: #0047ff; color: #fff; border: none; }
 .status-approved {
   color: #176b3a;
   background: #e4f7eb;
+}
+
+.status-rejected {
+  color: #b00020;
+  background: #ffe8ec;
 }
 
 .save-button {

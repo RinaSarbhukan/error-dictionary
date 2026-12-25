@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const ErrorEntry = require("../models/ErrorEntry");
 const { protect, adminOnly } = require("../middleware/auth");
 const validate = require("../middleware/validate");
-const { createErrorSchema } = require("../Validators/Schemas");
+const { createErrorSchema, reviewErrorSchema } = require("../Validators/Schemas");
 const { z } = require("zod");
 
 const router = express.Router();
@@ -142,26 +142,33 @@ router.put("/:id", protect, async (req, res, next) => {
   }
 });
 
-// APPROVE an error (admin only)
-router.patch("/:id/approve", protect, adminOnly, async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ message: "Invalid id" });
+// REVIEW a pending error (admin only)
+router.patch(
+  "/:id/status",
+  protect,
+  adminOnly,
+  validate(reviewErrorSchema),
+  async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid id" });
+      }
+
+      const entry = await ErrorEntry.findOneAndUpdate(
+        { _id: req.params.id, status: "pending" },
+        { status: req.body.status },
+        { returnDocument: "after" }
+      );
+      if (!entry) {
+        return res.status(404).json({ message: "No pending entry found" });
+      }
+
+      res.status(200).json(entry);
+    } catch (error) {
+      next(error);
     }
-
-    const entry = await ErrorEntry.findById(req.params.id);
-    if (!entry) {
-      return res.status(404).json({ message: "Entry not found" });
-    }
-
-    entry.status = "approved";
-    await entry.save();
-
-    res.status(200).json({ message: "Entry approved successfully", entry });
-  } catch (error) {
-    next(error);
   }
-});
+);
 
 // DELETE an error (admin only)
 router.delete("/:id", protect, adminOnly, async (req, res, next) => {

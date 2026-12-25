@@ -47,4 +47,14 @@ const updateErrorSchema = createErrorSchema
     error: "Send at least one field to update",
   });
 
-module.exports = { signupSchema, loginSchema, createErrorSchema, updateErrorSchema };
+const reviewErrorSchema = z.object({
+  status: z.enum(["approved", "rejected"]),
+});
+
+module.exports = {
+  signupSchema,
+  loginSchema,
+  createErrorSchema,
+  updateErrorSchema,
+  reviewErrorSchema,
+};

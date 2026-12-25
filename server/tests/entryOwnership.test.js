@@ -109,7 +109,7 @@ describe("Entry ownership routes", () => {
     const res = await request(app)
       .put(`/api/errors/${entry.id}`)
       .set("Cookie", authCookie(owner))
-      .send(entryData("Updated by owner"));
+      .send({ ...entryData("Updated by owner"), status: "rejected" });
 
     expect(res.statusCode).toBe(200);
     expect(res.body.message).toBe("Updated by owner");
@@ -168,5 +168,50 @@ describe("Entry ownership routes", () => {
     expect(invalidId.statusCode).toBe(400);
     expect(missingEntry.statusCode).toBe(404);
     expect(invalidData.statusCode).toBe(400);
+  });
+
+  test("PATCH /api/errors/:id/status is admin-only and reviews pending entries once", async () => {
+    const entry = await ErrorEntry.create({
+      ...entryData("Pending review target"),
+      submittedBy: owner._id,
+    });
+
+    const forbidden = await request(app)
+      .patch(`/api/errors/${entry.id}/status`)
+      .set("Cookie", authCookie(owner))
+      .send({ status: "approved" });
+    expect(forbidden.statusCode).toBe(403);
+    expect(forbidden.body.message).toBe("Admins only");
+
+    const invalidStatus = await request(app)
+      .patch(`/api/errors/${entry.id}/status`)
+      .set("Cookie", authCookie(admin))
+      .send({ status: "pending" });
+    expect(invalidStatus.statusCode).toBe(400);
+
+    const reviewed = await request(app)
+      .patch(`/api/errors/${entry.id}/status`)
+      .set("Cookie", authCookie(admin))
+      .send({ status: "rejected" });
+    expect(reviewed.statusCode).toBe(200);
+    expect(reviewed.body.status).toBe("rejected");
+
+    const reviewedAgain = await request(app)
+      .patch(`/api/errors/${entry.id}/status`)
+      .set("Cookie", authCookie(admin))
+      .send({ status: "approved" });
+    expect(reviewedAgain.statusCode).toBe(404);
+    expect(reviewedAgain.body.message).toBe("No pending entry found");
+
+    const approvalTarget = await ErrorEntry.create({
+      ...entryData("Pending approval target"),
+      submittedBy: owner._id,
+    });
+    const approved = await request(app)
+      .patch(`/api/errors/${approvalTarget.id}/status`)
+      .set("Cookie", authCookie(admin))
+      .send({ status: "approved" });
+    expect(approved.statusCode).toBe(200);
+    expect(approved.body.status).toBe("approved");
   });
 });

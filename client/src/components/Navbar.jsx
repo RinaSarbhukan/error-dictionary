@@ -16,6 +16,12 @@ function Navbar() {
 
         {user ? (
           <>
+            {user.role === "admin" && (
+              <NavLink to="/admin">
+                Admin Review
+              </NavLink>
+            )}
+
             <NavLink to="/saved">
               Saved
             </NavLink>
