@@ -1,0 +1,54 @@
+/* Hide the menu button on big screens */
+.navbar .menu-button { display: none; }
+
+@media (max-width: 767px) {
+
+  *, *::before, *::after { box-sizing: border-box; }
+  #root, .navbar, .container { width: 100%; }
+
+  /* Header: title left, menu button right */
+  .navbar { flex-wrap: wrap; padding: 14px 16px; }
+
+  .navbar .menu-button {
+    display: block;
+    margin-left: 0;
+    min-width: 44px;
+    font-size: 1.4rem;
+  }
+
+  /* Menu closed */
+  .navbar nav { display: none; }
+
+  /* Menu open: simple list */
+  .navbar nav.open {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 10px;
+    text-align: left;
+  }
+
+  .navbar nav a,
+  .navbar nav span,
+  .navbar nav button { margin-left: 0; }
+
+  .navbar nav.open a,
+  .navbar nav.open span {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .navbar nav.open span { order: -1; }
+  .navbar nav.open button { margin-top: 16px; }
+
+  /* Cards stay inside the screen */
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .card { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
+  .submission-card { flex-direction: column; align-items: flex-start; }
+
+  pre { max-width: 100%; overflow-x: auto; }
+  img { max-width: 100%; height: auto; }
+
+  input, select, textarea { max-width: 100%; font-size: 16px; }
+  button, input, select { min-height: 44px; }
+}
