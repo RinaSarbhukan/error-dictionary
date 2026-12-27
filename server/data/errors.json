@@ -1,0 +1,311 @@
+[
+  {
+    "message": "SyntaxError: Unexpected end of input",
+    "category": "JavaScript",
+    "meaning": "The JavaScript parser reached the end of the source while expecting more syntax.",
+    "causes": [
+      "A closing brace, parenthesis, or bracket is missing",
+      "A string or template literal was left unterminated",
+      "A generated script was truncated"
+    ],
+    "fix": "Check the code immediately before the reported location and close every opened delimiter and string.",
+    "example": "function greet() {\n  console.log(\"Hello\");"
+  },
+  {
+    "message": "ReferenceError: Cannot access 'x' before initialization",
+    "category": "JavaScript",
+    "meaning": "A lexical binding declared with let, const, or class was accessed while it was still in its temporal dead zone.",
+    "causes": [
+      "Reading a let or const variable before its declaration executes",
+      "Accessing a class before its declaration",
+      "A circular module dependency accesses an uninitialized export"
+    ],
+    "fix": "Move the access until after the lexical binding has been initialized, and check for circular imports.",
+    "example": "console.log(value);\nlet value = 1;"
+  },
+  {
+    "message": "RangeError: Maximum call stack size exceeded",
+    "category": "JavaScript",
+    "meaning": "JavaScript made too many nested function calls before earlier calls could return.",
+    "causes": [
+      "A recursive function has no reachable base case",
+      "A recursive call does not make progress toward its base case",
+      "Functions call one another recursively"
+    ],
+    "fix": "Correct the recursion's stopping condition or replace deep recursion with an iterative approach.",
+    "example": "function countDown(n) {\n  if (n <= 0) return;\n  countDown(n - 1);\n}\ncountDown(3);"
+  },
+  {
+    "message": "RangeError: Invalid array length",
+    "category": "JavaScript",
+    "meaning": "An array was created or resized with a length that is not a valid array length.",
+    "causes": [
+      "Passing a negative or fractional number to the Array constructor",
+      "Setting an array's length above 4294967295"
+    ],
+    "fix": "Validate that the requested length is an integer from 0 through 4294967295 before creating or resizing the array.",
+    "example": "const items = new Array(-1);"
+  },
+  {
+    "message": "URIError: URI malformed",
+    "category": "JavaScript",
+    "meaning": "A URI decoding function received an invalid percent-encoded sequence.",
+    "causes": [
+      "A percent sign is not followed by two hexadecimal digits",
+      "Percent-encoded bytes do not form valid UTF-8"
+    ],
+    "fix": "Validate or correctly encode the input before decoding it, and handle malformed external input.",
+    "example": "decodeURIComponent(\"%E0%A4%A\");"
+  },
+  {
+    "message": "SyntaxError: Identifier 'x' has already been declared",
+    "category": "JavaScript",
+    "meaning": "The same lexical identifier was declared more than once in a scope where redeclaration is not allowed.",
+    "causes": [
+      "Declaring the same let or const binding twice in one scope",
+      "Declaring a lexical binding that conflicts with another lexical declaration"
+    ],
+    "fix": "Remove the duplicate declaration, rename one binding, or assign a new value to the existing binding.",
+    "example": "let item = 1;\nlet item = 2;"
+  },
+  {
+    "message": "TypeError: Cannot assign to read only property 'x' of object '#<Object>'",
+    "category": "JavaScript",
+    "meaning": "Code tried to change a non-writable object property, such as a property on a frozen object.",
+    "causes": [
+      "The object was frozen with Object.freeze()",
+      "The property descriptor has writable set to false",
+      "Strict mode turns a write to a read-only property into a TypeError"
+    ],
+    "fix": "Create a new object with the desired value, or change the property descriptor if the object is intended to be mutable.",
+    "example": "\"use strict\";\nconst settings = Object.freeze({ x: 1 });\nsettings.x = 2;"
+  },
+  {
+    "message": "React has detected a change in the order of Hooks called by %s.",
+    "category": "React",
+    "meaning": "A component called Hooks in a different order between renders, so Hook state can be associated with the wrong calls.",
+    "causes": [
+      "Calling a Hook conditionally",
+      "Calling a Hook inside a loop or nested function",
+      "Returning early before all Hooks have been called"
+    ],
+    "fix": "Call every Hook unconditionally at the top level of the component or custom Hook, in the same order on every render.",
+    "example": "function Panel({ active }) {\n  const [value, setValue] = useState(0);\n  if (!active) return null;\n  useEffect(() => {}, []);\n  return <button onClick={() => setValue(value + 1)}>{value}</button>;\n}"
+  },
+  {
+    "message": "Target container is not a DOM element.",
+    "category": "React",
+    "meaning": "ReactDOM was asked to mount an application into a value that is not a DOM element.",
+    "causes": [
+      "The selector used to find the mount element matched nothing",
+      "The HTML does not contain the expected mount element",
+      "The code ran before the mount element was available"
+    ],
+    "fix": "Confirm the mount element exists and pass the actual DOM node returned by the selector to the root creation call.",
+    "example": "const container = document.getElementById(\"root\");\nif (!container) throw new Error(\"Missing #root\");\nconst root = createRoot(container);"
+  },
+  {
+    "message": "A React component suspended while responding to synchronous input.",
+    "category": "React",
+    "meaning": "A component suspended during an urgent update, such as a direct response to a user input.",
+    "causes": [
+      "An urgent update starts rendering content that suspends while loading",
+      "A loading boundary is not configured for the suspended content"
+    ],
+    "fix": "Keep urgent input updates synchronous and wrap non-urgent updates that may suspend in startTransition, with an appropriate Suspense fallback.",
+    "example": "startTransition(() => {\n  setSelectedPage(nextPage);\n});"
+  },
+  {
+    "message": "useEffect must not return anything besides a function, which is used for clean-up.",
+    "category": "React",
+    "meaning": "An effect returned a value other than a cleanup function or undefined.",
+    "causes": [
+      "An async effect callback returned a Promise",
+      "The effect returned an object or another non-function value"
+    ],
+    "fix": "Keep the effect callback synchronous and define an inner async function when asynchronous work is needed; return only a cleanup function.",
+    "example": "useEffect(() => {\n  let active = true;\n  async function load() {\n    const result = await fetchData();\n    if (active) setData(result);\n  }\n  load();\n  return () => { active = false; };\n}, []);"
+  },
+  {
+    "message": "React.Children.only expected to receive a single React element child.",
+    "category": "React",
+    "meaning": "A component or API that requires exactly one React element received zero, multiple, or a non-element child.",
+    "causes": [
+      "Passing multiple sibling elements without wrapping them",
+      "Passing text or another non-element value to an API that requires one element"
+    ],
+    "fix": "Pass exactly one React element, wrapping multiple elements in a Fragment or another parent element.",
+    "example": "React.Children.only(<>\n  <span>First</span>\n  <span>Second</span>\n</>);"
+  },
+  {
+    "message": "Hydration failed because the initial UI does not match what was rendered on the server.",
+    "category": "React",
+    "meaning": "React found different markup on the client and server while hydrating server-rendered HTML.",
+    "causes": [
+      "Rendering different values on the server and client, such as the current time",
+      "Using browser-only state to produce different initial markup",
+      "Invalid HTML nesting that the browser parses differently"
+    ],
+    "fix": "Make the initial server and client render deterministic, and defer browser-only or changing values until after hydration.",
+    "example": "function Clock() {\n  const [time, setTime] = useState(null);\n  useEffect(() => setTime(new Date().toLocaleTimeString()), []);\n  return <span>{time ?? \"Loading time...\"}</span>;\n}"
+  },
+  {
+    "message": "Error: ENOENT: no such file or directory, open '...'",
+    "category": "Node",
+    "meaning": "A filesystem operation tried to open a path that does not exist.",
+    "causes": [
+      "The path contains a typo",
+      "The file has not been created or was moved",
+      "A relative path is resolved from an unexpected working directory"
+    ],
+    "fix": "Verify the resolved path and ensure the file exists before opening it.",
+    "example": "const path = require(\"path\");\nconst file = path.resolve(__dirname, \"data.json\");\nconst contents = fs.readFileSync(file, \"utf8\");"
+  },
+  {
+    "message": "Error: EACCES: permission denied, open '...'",
+    "category": "Node",
+    "meaning": "The operating system denied Node.js permission to open the requested file.",
+    "causes": [
+      "The process does not have read or write permission for the file",
+      "A parent directory's permissions prevent access",
+      "The file is protected by operating-system policy"
+    ],
+    "fix": "Use a file path the process is authorized to access and grant only the required filesystem permissions.",
+    "example": "const fs = require(\"fs/promises\");\nawait fs.readFile(\"./data/public.json\", \"utf8\");"
+  },
+  {
+    "message": "Error [ERR_STREAM_WRITE_AFTER_END]: write after end",
+    "category": "Node",
+    "meaning": "Code attempted to write to a writable stream after it had been ended.",
+    "causes": [
+      "Calling write() after end()",
+      "An asynchronous callback writes after another path ended the stream"
+    ],
+    "fix": "Ensure each stream is ended only after all writes are complete, and coordinate asynchronous writers.",
+    "example": "writable.write(\"first\");\nwritable.end();\n// Do not call writable.write() again after end()."
+  },
+  {
+    "message": "RangeError [ERR_HTTP_INVALID_STATUS_CODE]: Invalid status code: NaN",
+    "category": "Node",
+    "meaning": "An HTTP response was assigned a status code that is not a valid numeric HTTP status.",
+    "causes": [
+      "A status code was calculated from an invalid or missing value",
+      "A non-status value was passed to the response status method"
+    ],
+    "fix": "Validate the status code and use an integer in the valid HTTP status-code range.",
+    "example": "const statusCode = Number(inputStatus);\nif (!Number.isInteger(statusCode) || statusCode < 100 || statusCode > 599) {\n  throw new TypeError(\"Invalid HTTP status code\");\n}\nres.status(statusCode);"
+  },
+  {
+    "message": "Error: read ECONNRESET",
+    "category": "Node",
+    "meaning": "A network peer forcibly closed the connection while Node.js was reading from it.",
+    "causes": [
+      "The remote server closed an idle or interrupted connection",
+      "A proxy or network device reset the connection",
+      "The client or server closed the socket before the read completed"
+    ],
+    "fix": "Handle socket errors, check the remote service and network path, and retry only operations that are safe to repeat.",
+    "example": "socket.on(\"error\", (error) => {\n  if (error.code === \"ECONNRESET\") {\n    console.error(\"The peer reset the connection\");\n  }\n});"
+  },
+  {
+    "message": "Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames",
+    "category": "Node",
+    "meaning": "The hostname used for a TLS connection is not listed in the server certificate's subject alternative names.",
+    "causes": [
+      "Connecting to a server by an IP address not covered by its certificate",
+      "Using a hostname that differs from the certificate's DNS names",
+      "A proxy presents a certificate for a different host"
+    ],
+    "fix": "Connect using a hostname covered by the certificate or configure a certificate with the correct subject alternative names; do not disable certificate verification.",
+    "example": "const url = new URL(\"https://api.example.com\");\nhttps.get(url, (response) => {\n  response.resume();\n});"
+  },
+  {
+    "message": "MongoServerError: Transaction numbers are only allowed on a replica set member or mongos",
+    "category": "MongoDB",
+    "meaning": "A transaction was started while connected to a standalone MongoDB server, which does not support multi-document transactions.",
+    "causes": [
+      "The application is connected to a standalone mongod",
+      "A local development server was not started as a replica set"
+    ],
+    "fix": "Use a replica set or sharded cluster for transactions, or redesign the operation so it does not require a transaction.",
+    "example": "const session = await mongoose.startSession();\nawait session.withTransaction(async () => {\n  await Account.updateOne({ _id: accountId }, { $inc: { balance: -1 } }, { session });\n});\nawait session.endSession();"
+  },
+  {
+    "message": "MongoServerError: not authorized on admin to execute command { listDatabases: 1 }",
+    "category": "MongoDB",
+    "meaning": "The authenticated MongoDB user lacks the privilege required to list databases on the admin database.",
+    "causes": [
+      "The user has no role that grants the listDatabases action",
+      "The application connected with a less-privileged user than intended"
+    ],
+    "fix": "Grant an appropriate least-privilege role for the required operation, or avoid listing databases if the application only needs a specific database.",
+    "example": "const db = client.db(\"app\");\nconst result = await db.collection(\"records\").findOne({ active: true });"
+  },
+  {
+    "message": "MongoServerError: Document failed validation",
+    "category": "MongoDB",
+    "meaning": "An insert or update did not satisfy the collection's configured document validator.",
+    "causes": [
+      "A required field is missing",
+      "A field has a value with the wrong type or outside its allowed range",
+      "The update leaves the resulting document invalid"
+    ],
+    "fix": "Inspect the collection validator and make the inserted or updated document satisfy its required fields, types, and constraints.",
+    "example": "db.createCollection(\"products\", {\n  validator: {\n    $jsonSchema: {\n      bsonType: \"object\",\n      required: [\"name\"],\n      properties: { name: { bsonType: \"string\" } }\n    }\n  }\n});"
+  },
+  {
+    "message": "MongoServerError: Updating the path 'x' would create a conflict at 'x'",
+    "category": "MongoDB",
+    "meaning": "An update document contains operators that attempt to modify the same field path in conflicting ways.",
+    "causes": [
+      "Two update operators target the same field",
+      "One update changes a parent path while another changes one of its nested paths"
+    ],
+    "fix": "Restructure the update so each field path is changed by only one compatible operation.",
+    "example": "await collection.updateOne(\n  { _id: id },\n  { $set: { count: 3 }, $inc: { count: 1 } }\n);"
+  },
+  {
+    "message": "MongoServerError: The field 'total' must be an accumulator object",
+    "category": "MongoDB",
+    "meaning": "A field in an aggregation $group stage was assigned a plain value instead of an accumulator expression.",
+    "causes": [
+      "A grouped output field is missing an accumulator such as $sum or $avg",
+      "The aggregation pipeline uses a field expression where a group accumulator is required"
+    ],
+    "fix": "Give every non-_id field in $group an accumulator expression such as $sum, $avg, $min, or $max.",
+    "example": "db.orders.aggregate([\n  { $group: { _id: \"$customerId\", total: { $sum: \"$amount\" } } }\n]);"
+  },
+  {
+    "message": "MongoServerError: Sort exceeded memory limit of 104857600 bytes, but did not opt in to external sorting.",
+    "category": "MongoDB",
+    "meaning": "A sort operation used more than the allowed in-memory sort space and disk use was not enabled for that operation.",
+    "causes": [
+      "The sort processes a large number of documents without an index that supports the sort",
+      "The operation exceeds the in-memory sort limit while disk use is disabled"
+    ],
+    "fix": "Add an index that supports the filter and sort, or enable disk use for the aggregation when appropriate.",
+    "example": "db.events.createIndex({ accountId: 1, createdAt: -1 });\ndb.events.aggregate(\n  [{ $match: { accountId: \"a1\" } }, { $sort: { createdAt: -1 } }],\n  { allowDiskUse: true }\n);"
+  },
+  {
+    "message": "TypeError: Do not know how to serialize a BigInt",
+    "category": "JavaScript",
+    "meaning": "JSON.stringify encountered a BigInt value, which JSON does not support by default.",
+    "causes": [
+      "A BigInt value is included directly in the value passed to JSON.stringify",
+      "An object contains a BigInt in one of its nested properties"
+    ],
+    "fix": "Convert BigInt values to strings or provide a JSON.stringify replacer that converts them to a supported representation.",
+    "example": "JSON.stringify({ id: String(123n) });"
+  },
+  {
+    "message": "MongoServerError: $in needs an array",
+    "category": "MongoDB",
+    "meaning": "A query used the $in operator with a value that is not an array.",
+    "causes": [
+      "A scalar value was supplied to $in instead of a list",
+      "The query-building code passed an unexpected value type"
+    ],
+    "fix": "Pass an array of candidate values to $in, including a one-item array when matching one value.",
+    "example": "db.users.find({ role: { $in: [\"admin\", \"editor\"] } });"
+  }
+]
