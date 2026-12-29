@@ -4,11 +4,16 @@ import { useSearchParams, Link } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const CATEGORIES = ["JavaScript", "React", "Node", "MongoDB"];
+const PAGE_SIZE = 10;
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get("q") || "";
   const category = searchParams.get("category") || "";
+  const requestedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const page = Number.isInteger(requestedPage) && requestedPage > 0
+    ? requestedPage
+    : 1;
   const key = `${q}|${category}`;
 
   const [text, setText] = useState(q);
@@ -19,6 +24,10 @@ function SearchPage() {
   });
 
   const loading = response.key !== key;
+  const pageCount = Math.ceil(response.data.length / PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(pageCount, 1));
+  const firstResult = (currentPage - 1) * PAGE_SIZE;
+  const visibleEntries = response.data.slice(firstResult, firstResult + PAGE_SIZE);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,66 +67,135 @@ function SearchPage() {
   };
 
   const handleCategory = (e) => {
+    const selectedCategory = e.currentTarget.value;
     const next = {};
 
     if (q) next.q = q;
-    if (e.target.value) next.category = e.target.value;
+    if (selectedCategory) next.category = selectedCategory;
+
+    setSearchParams(next);
+  };
+
+  const handlePageChange = (nextPage) => {
+    const next = {};
+
+    if (q) next.q = q;
+    if (category) next.category = category;
+    if (nextPage > 1) next.page = String(nextPage);
 
     setSearchParams(next);
   };
 
   return (
-    <div>
-      <h1>Search errors</h1>
+    <div className={`search-page${q || category ? "" : " landing"}`}>
+      <header className="search-hero">
+        <h1>Error Dictionary</h1>
+        <p className="search-subtitle">Look up an error, find the fix.</p>
 
-      <form onSubmit={handleSubmit} className="search-form">
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Type an error message, e.g. undefined"
-        />
+        <form onSubmit={handleSubmit} className="search-form">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Search an error message..."
+            aria-label="Search error messages"
+          />
+          <button type="submit">Search</button>
+        </form>
 
-        <select value={category} onChange={handleCategory}>
-          <option value="">All categories</option>
-
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
+        <div className="category-filters" role="group" aria-label="Filter by category">
+          <button
+            type="button"
+            className={!category ? "selected" : ""}
+            value=""
+            aria-pressed={!category}
+            onClick={handleCategory}
+          >
+            All
+          </button>
+          {CATEGORIES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={category === item ? "selected" : ""}
+              value={item}
+              aria-pressed={category === item}
+              onClick={handleCategory}
+            >
+              {item}
+            </button>
           ))}
-        </select>
+        </div>
+      </header>
 
-        <button type="submit">Search</button>
-      </form>
-
-      {loading && <p>Loading...</p>}
+      {loading && <p className="loading-state">Searching the dictionary...</p>}
 
       {!loading && response.error && (
-        <p className="error">
+        <p className="empty-state error">
           Could not reach the API. Is the server running?
         </p>
       )}
 
       {!loading && !response.error && response.data.length === 0 && (
-        <p>No errors found.</p>
+        <p className="empty-state">No errors found. Try a shorter message or a different category.</p>
       )}
 
-      <ul className="results">
-        {!loading &&
-          response.data.map((entry) => (
-            <li key={entry._id} className="card">
-              <span className="badge">{entry.category}</span>
-
-              <h3>
-                <Link to={`/errors/${entry._id}`}>
-                  {entry.message}
+      {!loading && !response.error && response.data.length > 0 && (
+        <>
+          <ul className="results">
+            {visibleEntries.map((entry) => (
+              <li key={entry._id} className="result-row">
+                <span className={`category-dot category-${entry.category.toLowerCase()}`} aria-hidden="true" />
+                <div className="result-copy">
+                  <span className="result-category">{entry.category}</span>
+                  <h3>
+                    <Link to={`/errors/${entry._id}`}>{entry.message}</Link>
+                  </h3>
+                  <p>{entry.meaning}</p>
+                </div>
+                <Link
+                  className="result-arrow"
+                  to={`/errors/${entry._id}`}
+                  aria-label={`View ${entry.message}`}
+                >
+                  ›
                 </Link>
-              </h3>
+              </li>
+            ))}
+          </ul>
 
-              <p>{entry.meaning}</p>
-            </li>
-          ))}
-      </ul>
+          {pageCount > 1 && (
+            <nav className="pagination" aria-label="Search result pages">
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+              >
+                Previous
+              </button>
+              <div className="pagination-pages">
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    className={pageNumber === currentPage ? "selected" : ""}
+                    aria-current={pageNumber === currentPage ? "page" : undefined}
+                    onClick={() => handlePageChange(pageNumber)}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                disabled={currentPage === pageCount}
+                onClick={() => handlePageChange(currentPage + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          )}
+        </>
+      )}
     </div>
   );
 }

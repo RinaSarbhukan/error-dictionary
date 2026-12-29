@@ -1,5 +1,6 @@
 
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import ErrorDetailPage from "./pages/ErrorDetailPage.jsx";
@@ -15,9 +16,25 @@ import SavedPage from "./pages/SavedPage.jsx";
 import "./App.css";
 
 function App() {
+  const location = useLocation();
+  const isLoginPage = location.pathname === "/login";
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem("error-dictionary-theme") === "dark" ? "dark" : "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("error-dictionary-theme", theme);
+  }, [theme]);
+
   return (
-    <>
-      <Navbar />
+    <div className={`app-shell${isLoginPage ? " login-layout" : ""}`}>
+      {!isLoginPage && (
+        <Navbar
+          theme={theme}
+          onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+        />
+      )}
 
       <main className="container">
         <Routes>
@@ -80,7 +97,7 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-    </>
+    </div>
   );
 }
 

@@ -40,23 +40,26 @@ export default function MySubmissions() {
   return (
     <section>
       <h1>My Submissions</h1>
-      <p><Link to="/add">Add a new entry</Link></p>
+      <Link className="page-action" to="/add">Add a new entry</Link>
 
-      {loading && <p>Loading your submissions...</p>}
-      {error && <p className="error">{error}</p>}
+      {loading && <p className="loading-state">Loading your submissions...</p>}
+      {error && <p className="empty-state error">{error}</p>}
       {!loading && !error && entries.length === 0 && (
-        <p>You have not submitted any entries yet.</p>
+        <p className="empty-state">You have not submitted any entries yet.</p>
       )}
 
       <ul className="submission-list">
         {entries.map((entry) => (
           <li key={entry._id} className="card submission-card">
             <div>
-              <span className="badge">{entry.category}</span>{" "}
+              <span className={`badge category-${entry.category.toLowerCase()}`}>
+                {entry.category}
+              </span>{" "}
               <span className={`badge status-badge status-${entry.status}`}>
                 {entry.status}
               </span>
               <h2>{entry.message}</h2>
+              <p>{entry.meaning}</p>
             </div>
             <Link to={`/edit/${entry._id}`}>Edit</Link>
           </li>

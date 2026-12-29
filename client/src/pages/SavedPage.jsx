@@ -62,19 +62,21 @@ export default function SavedPage() {
   }
 
   return (
-    <section>
+    <section className="saved-page">
       <h1>Saved errors</h1>
-      {loading && <p>Loading saved errors...</p>}
-      {error && <p className="error">{error}</p>}
+      {loading && <p className="loading-state">Loading saved errors...</p>}
+      {error && <p className="empty-state error">{error}</p>}
       {!loading && !error && entries.length === 0 && (
-        <p>You have not saved any errors yet.</p>
+        <p className="empty-state">You have not saved any errors yet.</p>
       )}
 
       <ul className="submission-list">
         {entries.map((entry) => (
           <li key={entry._id} className="card submission-card">
             <div>
-              <span className="badge">{entry.category}</span>
+              <span className={`badge category-${entry.category.toLowerCase()}`}>
+                {entry.category}
+              </span>
               <h2>
                 <Link to={`/errors/${entry._id}`}>{entry.message}</Link>
               </h2>

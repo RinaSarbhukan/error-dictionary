@@ -80,8 +80,8 @@ export default function EntryPage() {
   return (
     <section className="entry-page">
       <h1>{id ? "Edit entry" : "Add an entry"}</h1>
-      {loading && <p>Loading entry...</p>}
-      {(error || saveError) && <p className="error">{error || saveError}</p>}
+      {loading && <p className="loading-state">Loading entry...</p>}
+      {(error || saveError) && <p className="empty-state error">{error || saveError}</p>}
 
       {!loading && !error && (!id || entry) && (
         <EntryForm
@@ -93,7 +93,7 @@ export default function EntryPage() {
         />
       )}
 
-      <p><Link to="/my-submissions">Back to my submissions</Link></p>
+      <p><Link className="back-to-submissions" to="/my-submissions">Back to my submissions</Link></p>
     </section>
   );
 }

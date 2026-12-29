@@ -4,10 +4,17 @@
 @media (max-width: 767px) {
 
   *, *::before, *::after { box-sizing: border-box; }
-  #root, .navbar, .container { width: 100%; }
+  #root, .navbar { width: 100%; }
+  .app-shell {
+    width: calc(100% - 24px);
+    min-height: calc(100vh - 24px);
+    margin: 12px auto;
+    border-radius: 22px;
+  }
+  .container { width: calc(100% - 32px); }
 
   /* Header: title left, menu button right */
-  .navbar { flex-wrap: wrap; padding: 14px 16px; }
+  .navbar { flex-wrap: wrap; min-height: 64px; padding: 10px 16px; }
 
   .navbar .menu-button {
     display: block;
@@ -28,21 +35,49 @@
     text-align: left;
   }
 
-  .navbar nav a,
-  .navbar nav span,
-  .navbar nav button { margin-left: 0; }
-
-  .navbar nav.open a,
-  .navbar nav.open span {
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  .navbar nav.open .nav-pages,
+  .navbar nav.open .nav-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
   }
 
-  .navbar nav.open span { order: -1; }
-  .navbar nav.open button { margin-top: 16px; }
+  .navbar nav.open .nav-pages {
+    position: static;
+    transform: none;
+  }
+
+  .navbar nav.open .nav-controls {
+    align-items: flex-start;
+    margin-top: 6px;
+    padding: 8px 0 0;
+    border-top: 1px solid #e5e5ea;
+    border-left: 0;
+  }
+
+  .navbar nav a,
+  .navbar nav button { margin-left: 0; }
+
+  .navbar nav.open a {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e5ea;
+  }
+
+  .navbar nav.open .nav-controls > span { order: -1; margin: 0; padding: 8px 0; }
+  .navbar nav.open .nav-controls > button:not(.theme-toggle) { margin-top: 4px; }
+  .navbar nav.open button.theme-toggle {
+    align-self: flex-start;
+    width: auto;
+    min-width: 84px;
+    margin-top: 4px;
+  }
 
   /* Cards stay inside the screen */
-  .results { grid-template-columns: minmax(0, 1fr); }
+  .search-form { display: flex; flex-direction: row; }
+  .search-form input { min-width: 0; }
+  .search-form button { width: auto; }
+  .result-row { grid-template-columns: 10px minmax(0, 1fr) 12px; padding: 16px; }
   .card { width: 100%; min-width: 0; margin: 0; overflow-wrap: break-word; }
   .submission-card { flex-direction: column; align-items: flex-start; }
 

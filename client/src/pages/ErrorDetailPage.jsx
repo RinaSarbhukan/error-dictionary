@@ -45,10 +45,10 @@ function ErrorDetailPage() {
 
   if (response.error || !response.data) {
     return (
-      <div>
+      <div className="error-not-found">
         <h2>Error not found</h2>
         <p>Could not load this error. Please try again.</p>
-        <Link to="/">Back to search</Link>
+        <Link className="back-to-search" to="/">Back to search</Link>
       </div>
     );
   }
@@ -58,13 +58,19 @@ function ErrorDetailPage() {
   return (
     <article className="error-card">
       <header className="error-header">
-        <span className="tag">{error.category}</span>
+        <span className={`tag category-${error.category.toLowerCase()}`}>
+          {error.category}
+        </span>
         <h1>{error.message}</h1>
-        <p>{error.meaning}</p>
       </header>
 
       <div className="error-body">
         <SaveButton id={error._id} />
+
+        <section className="meaning-section">
+          <h2>Meaning</h2>
+          <p>{error.meaning}</p>
+        </section>
 
         <h2>Why it happens</h2>
         <ol>
@@ -83,7 +89,7 @@ function ErrorDetailPage() {
           <code>{error.example}</code>
         </pre>
 
-        <Link to="/">← Back to search</Link>
+        <Link className="back-to-search" to="/">← Back to search</Link>
       </div>
     </article>
   );
