@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import ErrorDetailPage from "./pages/ErrorDetailPage.jsx";
@@ -13,11 +13,18 @@ import MySubmissions from "./pages/MySubmissions.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import EntryPage from "./pages/EntryPage.jsx";
 import SavedPage from "./pages/SavedPage.jsx";
+import { useAuth } from "./context/AuthContext";
 import "./App.css";
 
 function App() {
+  const { user, checking } = useAuth();
   const location = useLocation();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
+  const showWorkspaceChrome = !isAuthPage && !checking && Boolean(user);
+  const from = location.state?.from;
+  const postLoginTarget = from?.pathname && from.pathname !== "/login" && from.pathname !== "/signup"
+    ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+    : "/";
   const [theme, setTheme] = useState(() =>
     localStorage.getItem("error-dictionary-theme") === "dark" ? "dark" : "light"
   );
@@ -28,26 +35,43 @@ function App() {
   }, [theme]);
 
   return (
-    <div className={`app-shell ${isAuthPage ? "auth-layout" : "workspace-layout"}`}>
-      {!isAuthPage && (
+    <div className={`app-shell ${showWorkspaceChrome ? "workspace-layout" : "auth-layout"}`}>
+      {showWorkspaceChrome && (
         <Navbar
           theme={theme}
           onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
         />
       )}
 
-      <main className={isAuthPage ? "auth-container" : "container workspace-main"}>
+      <main className={showWorkspaceChrome ? "container workspace-main" : "auth-container"}>
         <Routes>
-          <Route path="/" element={<SearchPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <SearchPage />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/errors/:id"
-            element={<ErrorDetailPage />}
+            element={
+              <ProtectedRoute>
+                <ErrorDetailPage />
+              </ProtectedRoute>
+            }
           />
 
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/login"
+            element={user ? <Navigate to={postLoginTarget} replace /> : <LoginPage />}
+          />
 
-          <Route path="/signup" element={<SignupPage />} />
+          <Route
+            path="/signup"
+            element={user ? <Navigate to={postLoginTarget} replace /> : <SignupPage />}
+          />
 
           <Route
             path="/admin"
@@ -94,9 +118,16 @@ function App() {
             }
           />
 
-          <Route path="*" element={<NotFoundPage />} />
+          <Route
+            path="*"
+            element={
+              <ProtectedRoute>
+                <NotFoundPage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
-        {!isAuthPage && (
+        {showWorkspaceChrome && (
           <footer className="workspace-footer">
             <span>Error Dictionary</span>
             <span>
