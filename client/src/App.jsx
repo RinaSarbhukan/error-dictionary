@@ -17,7 +17,7 @@ import "./App.css";
 
 function App() {
   const location = useLocation();
-  const isLoginPage = location.pathname === "/login";
+  const isAuthPage = location.pathname === "/login" || location.pathname === "/signup";
   const [theme, setTheme] = useState(() =>
     localStorage.getItem("error-dictionary-theme") === "dark" ? "dark" : "light"
   );
@@ -28,15 +28,15 @@ function App() {
   }, [theme]);
 
   return (
-    <div className={`app-shell${isLoginPage ? " login-layout" : ""}`}>
-      {!isLoginPage && (
+    <div className={`app-shell ${isAuthPage ? "auth-layout" : "workspace-layout"}`}>
+      {!isAuthPage && (
         <Navbar
           theme={theme}
           onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
         />
       )}
 
-      <main className="container">
+      <main className={isAuthPage ? "auth-container" : "container workspace-main"}>
         <Routes>
           <Route path="/" element={<SearchPage />} />
 
@@ -96,6 +96,20 @@ function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        {!isAuthPage && (
+          <footer className="workspace-footer">
+            <span>Error Dictionary</span>
+            <span>
+              {location.pathname === "/saved"
+                ? "Personal library"
+                : location.pathname === "/my-submissions"
+                  ? "Contributions"
+                  : location.pathname === "/admin"
+                    ? "Admin review"
+                    : "Developer reference"}
+            </span>
+          </footer>
+        )}
       </main>
     </div>
   );

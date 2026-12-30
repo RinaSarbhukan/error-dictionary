@@ -133,6 +133,14 @@ textarea:focus-visible {
   gap: 5px;
 }
 
+.drawer-header,
+.menu-backdrop { display: none; }
+.drawer-avatar { display: none; }
+.drawer-logout { display: none; }
+.nav-pages .nav-item svg,
+.theme-label-mobile,
+.theme-switch { display: none; }
+
 .nav-pages {
   position: absolute;
   top: 50%;
@@ -178,6 +186,80 @@ textarea:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.desktop-profile-wrap {
+  display: flex;
+  align-items: center;
+  margin-left: 2px;
+}
+.navbar .profile-trigger {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  color: #fff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.profile-menu-wrap { position: relative; }
+.profile-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  width: 148px;
+  padding: 7px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+}
+.profile-menu .logout-button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  background: var(--primary);
+}
+.profile-menu .logout-button:hover { background: var(--primary-dark); }
+:root[data-theme="dark"] .profile-menu {
+  background: #242426;
+  border-color: #39393d;
+}
+.navbar .logout-button svg {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-right: 7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.mobile-profile-wrap { display: none; }
+.navbar .logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+.navbar .drawer-logout { display: none; }
 
 .navbar button {
   min-height: 38px;
@@ -740,7 +822,7 @@ p { line-height: 1.65; }
   display: inline-flex;
   align-items: center;
   min-height: 42px;
-  margin: -8px 0 22px;
+  margin: 0;
   padding: 0 18px;
   color: #fff;
   background: var(--primary);
@@ -749,6 +831,15 @@ p { line-height: 1.65; }
   text-decoration: none;
 }
 .page-action:hover { background: var(--primary-dark); }
+.submissions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.submissions-heading h1 { margin: 0; }
+.submissions-heading .page-action { margin-left: auto; }
 
 .status-pending { color: #8a4b08; background: #fff1c7; }
 .status-approved { color: #006edb; background: #eaf4ff; }

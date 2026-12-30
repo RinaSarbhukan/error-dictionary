@@ -33,8 +33,11 @@ export default function SaveButton({ id }) {
 
   return (
     <div className="save-button">
-      <button type="button" onClick={handleSave}>Save</button>
-      {message && <span>{message}</span>}
+      <button type="button" onClick={handleSave}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3-5 3z" /></svg>
+        Save
+      </button>
+      {message && <span role="status">{message}</span>}
     </div>
   );
 }

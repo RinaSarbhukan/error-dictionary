@@ -56,42 +56,75 @@ function ErrorDetailPage() {
   const error = response.data;
 
   return (
-    <article className="error-card">
-      <header className="error-header">
-        <span className={`tag category-${error.category.toLowerCase()}`}>
-          {error.category}
-        </span>
-        <h1>{error.message}</h1>
-      </header>
+    <div className="error-detail-page">
+      <Link className="back-to-search" to="/">Back to search</Link>
 
-      <div className="error-body">
-        <SaveButton id={error._id} />
+      <article className="error-detail-card">
+        <header className="error-detail-hero">
+          <div className="error-detail-heading">
+            <span className="mono-label">Error reference</span>
+            <span className={`tag category-${error.category.toLowerCase()}`}>
+              {error.category}
+            </span>
+            <h1>{error.message}</h1>
+          </div>
+          <SaveButton id={error._id} />
+        </header>
 
-        <section className="meaning-section">
-          <h2>Meaning</h2>
-          <p>{error.meaning}</p>
-        </section>
+        <div className="error-detail-layout">
+          <div className="error-detail-content">
+            <section className="detail-section" id="meaning">
+              <div className="detail-section-heading">
+                <span className="detail-step">01</span>
+                <div><h2>Meaning</h2><p>What this error indicates</p></div>
+              </div>
+              <p className="detail-copy">{error.meaning}</p>
+            </section>
 
-        <h2>Why it happens</h2>
-        <ol>
-          {error.causes?.map((cause, index) => (
-            <li key={index}>{cause}</li>
-          ))}
-        </ol>
+            <section className="detail-section" id="causes">
+              <div className="detail-section-heading">
+                <span className="detail-step">02</span>
+                <div><h2>Why it happens</h2><p>Common causes to check</p></div>
+              </div>
+              <ol className="cause-list">
+                {error.causes?.map((cause, index) => (
+                  <li key={`${cause}-${index}`}>
+                    <span className="cause-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span>{cause}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-        <section className="fix">
-          <h2>How to fix it</h2>
-          <p>{error.fix}</p>
-        </section>
+            <section className="detail-section detail-fix" id="fix">
+              <div className="detail-section-heading">
+                <span className="detail-step">03</span>
+                <div><h2>How to fix it</h2><p>A practical next step</p></div>
+              </div>
+              <p className="detail-copy">{error.fix}</p>
+            </section>
 
-        <h2>Code example</h2>
-        <pre>
-          <code>{error.example}</code>
-        </pre>
+            <section className="detail-section detail-code" id="example">
+              <div className="detail-section-heading">
+                <span className="detail-step">04</span>
+                <div><h2>Code example</h2><p>See the fix in context</p></div>
+              </div>
+              <pre><code>{error.example}</code></pre>
+            </section>
+          </div>
 
-        <Link className="back-to-search" to="/">← Back to search</Link>
-      </div>
-    </article>
+          <aside className="error-toc">
+            <span className="mono-label">On this page</span>
+            <nav aria-label="Error detail sections">
+              <a href="#meaning">Meaning</a>
+              <a href="#causes">Why it happens</a>
+              <a href="#fix">How to fix it</a>
+              <a href="#example">Code example</a>
+            </nav>
+          </aside>
+        </div>
+      </article>
+    </div>
   );
 }
 

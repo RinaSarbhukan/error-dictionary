@@ -28,6 +28,8 @@ function SearchPage() {
   const currentPage = Math.min(page, Math.max(pageCount, 1));
   const firstResult = (currentPage - 1) * PAGE_SIZE;
   const visibleEntries = response.data.slice(firstResult, firstResult + PAGE_SIZE);
+  const isLanding = !q && !category;
+  const trendingEntries = response.data.slice(0, 3);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,45 +89,54 @@ function SearchPage() {
   };
 
   return (
-    <div className={`search-page${q || category ? "" : " landing"}`}>
+    <div className={`search-page${isLanding ? " landing" : ""}`}>
       <header className="search-hero">
-        <h1>Error Dictionary</h1>
-        <p className="search-subtitle">Look up an error, find the fix.</p>
+        <div className="search-hero-main">
+          <div className="search-hero-copy">
+            <span className="mono-label">01 / Developer utility</span>
+            <h1>Error Dictionary</h1>
+            <p className="search-subtitle">Look up an error, find the fix instantly.</p>
 
-        <form onSubmit={handleSubmit} className="search-form">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Search an error message..."
-            aria-label="Search error messages"
-          />
-          <button type="submit">Search</button>
-        </form>
-
-        <div className="category-filters" role="group" aria-label="Filter by category">
-          <button
-            type="button"
-            className={!category ? "selected" : ""}
-            value=""
-            aria-pressed={!category}
-            onClick={handleCategory}
-          >
-            All
-          </button>
-          {CATEGORIES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={category === item ? "selected" : ""}
-              value={item}
-              aria-pressed={category === item}
-              onClick={handleCategory}
-            >
-              {item}
-            </button>
-          ))}
+            <form onSubmit={handleSubmit} className="search-form">
+              <span className="search-form-icon" aria-hidden="true">⌕</span>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Search errors or keywords..."
+                aria-label="Search error messages"
+              />
+              <button type="submit"><span>Search</span><span aria-hidden="true">→</span></button>
+            </form>
+          </div>
         </div>
       </header>
+
+      <div className="technology-filter-row">
+        <span className="mono-label">Technology</span>
+        <div className="category-filters" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              className={!category ? "selected" : ""}
+              value=""
+              aria-pressed={!category}
+              onClick={handleCategory}
+            >
+              All
+            </button>
+            {CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={category === item ? "selected" : ""}
+                value={item}
+                aria-pressed={category === item}
+                onClick={handleCategory}
+              >
+                {item}
+              </button>
+            ))}
+        </div>
+      </div>
 
       {loading && <p className="loading-state">Searching the dictionary...</p>}
 
@@ -139,8 +150,31 @@ function SearchPage() {
         <p className="empty-state">No errors found. Try a shorter message or a different category.</p>
       )}
 
-      {!loading && !response.error && response.data.length > 0 && (
+      {!loading && !response.error && response.data.length > 0 && isLanding && (
+        <section className="trending-section">
+          <div className="section-heading">
+            <div><h2>Trending errors</h2><p>Common errors developers are looking up.</p></div>
+            <span className="mono-label">{String(trendingEntries.length).padStart(2, "0")} popular lookups</span>
+          </div>
+          <ul className="trending-grid">
+            {trendingEntries.map((entry, index) => (
+              <li key={entry._id} className="trending-card">
+                <div className="trending-card-top">
+                  <span className="mono-label">{String(index + 1).padStart(2, "0")}</span>
+                  <span className={`badge category-${entry.category.toLowerCase()}`}>{entry.category}</span>
+                </div>
+                <h3>{entry.message}</h3>
+                <p>{entry.meaning}</p>
+                <Link to={`/errors/${entry._id}`}>View error <span aria-hidden="true">↗</span></Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!loading && !response.error && response.data.length > 0 && !isLanding && (
         <>
+          <div className="results-meta"><span>Search results</span><span>{response.data.length} matches</span></div>
           <ul className="results">
             {visibleEntries.map((entry) => (
               <li key={entry._id} className="result-row">
