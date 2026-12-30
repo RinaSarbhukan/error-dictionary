@@ -3,18 +3,39 @@ const helmet = require("helmet");
 const cors = require("cors");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
+const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
-// Frontend origins allowed to call this API (add the live URL on Day 30)
-const allowedOrigins = [process.env.CLIENT_URL || "http://localhost:5173"];
+app.set("trust proxy", 1);
+
+// Frontend origins allowed to call this API
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(helmet());
 if (process.env.NODE_ENV !== "test") {
   app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 }
-app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use((req, res, next) => {
+  const host = req.get("host");
+  const origins = host
+    ? new Set([...allowedOrigins, `${req.protocol}://${host}`])
+    : new Set(allowedOrigins);
+
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+  })(req, res, next);
+});
 app.use(express.json());
 app.use(cookieParser());
 
@@ -28,6 +49,17 @@ app.get("/api/health", (req, res) => {
     message: "Server is healthy",
   });
 });
+
+if (process.env.NODE_ENV !== "test") {
+  app.use("/api", async (req, res, next) => {
+    try {
+      await connectDB();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+}
 
 app.use("/api/errors", require("./routes/ErrorRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
